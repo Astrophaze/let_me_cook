@@ -14,63 +14,15 @@ final class RecipeController extends AbstractController
     public function index(RecipeRepository $recipeRepository): Response
     {
         $recipes = $recipeRepository->findAll();
-        
+
         usort($recipes, fn($a, $b) => $a->getDuration() <=> $b->getDuration());
-        
+
         $total = count($recipes);
 
         return $this->render('recipe/index.html.twig', [
             'controller_name' => 'RecipeController',
             'recipes' => $recipes,
             'total' => $total
-        ]);
-    }
-
-    #[Route('/recipes/author/{author}', name: 'app_recipe_author')]
-    public function author(RecipeRepository $recipeRepository, string $author): Response
-    {
-        $recipes = $recipeRepository->findBy(['author' => $author]);
-
-        return $this->render('recipe/author.html.twig', [
-            'author' => $author,
-            'recipes' => $recipes
-        ]);
-    }
-
-    #[Route('/recipes/duration/{order}', name: 'app_recipe_duration')]
-    public function duration(RecipeRepository $recipeRepository, string $order): Response
-    {
-        $recipes = $recipeRepository->findAll();
-        
-        if ($order === 'asc') {
-            usort($recipes, fn($a, $b) => $a->getDuration() <=> $b->getDuration());
-        } elseif ($order === 'desc') {
-            usort($recipes, fn($a, $b) => $b->getDuration() <=> $a->getDuration());
-        }
-
-        return $this->render('recipe/duration.html.twig', [
-            'controller_name' => 'RecipeController',
-            'recipes' => $recipes,
-            'order' => $order
-        ]);
-    }
-
-    #[Route('/recipes/difficulty/{difficulte}', name: 'app_recipe_difficulty')]
-    public function difficulty(RecipeRepository $recipeRepository, string $difficulte): Response
-    {
-        $difficulty = Difficulty::tryFrom($difficulte);
-        
-        $recipes = [];
-        if ($difficulty !== null) {
-            $all = $recipeRepository->findAll();
-            $recipes = array_filter($all, fn($r) => $r->getDifficulty() === $difficulty);
-        }
-
-        return $this->render('recipe/difficulty.html.twig', [
-            'controller_name' => 'RecipeController',
-            'recipes' => $recipes,
-            'difficulte' => $difficulte,
-            'difficulty' => $difficulty
         ]);
     }
 
@@ -89,4 +41,51 @@ final class RecipeController extends AbstractController
         ]);
     }
 
+    #[Route('/recipes/author/{author}', name: 'app_recipe_author')]
+    public function author(RecipeRepository $recipeRepository, string $author): Response
+    {
+        $recipes = $recipeRepository->findBy(['author' => $author]);
+
+        return $this->render('recipe/author.html.twig', [
+            'author' => $author,
+            'recipes' => $recipes
+        ]);
+    }
+
+    #[Route('/recipes/duration/{order}', name: 'app_recipe_duration')]
+    public function duration(RecipeRepository $recipeRepository, string $order): Response
+    {
+        $recipes = $recipeRepository->findAll();
+
+        if ($order === 'asc') {
+            usort($recipes, fn($a, $b) => $a->getDuration() <=> $b->getDuration());
+        } elseif ($order === 'desc') {
+            usort($recipes, fn($a, $b) => $b->getDuration() <=> $a->getDuration());
+        }
+
+        return $this->render('recipe/duration.html.twig', [
+            'controller_name' => 'RecipeController',
+            'recipes' => $recipes,
+            'order' => $order
+        ]);
+    }
+
+    #[Route('/recipes/difficulty/{difficulte}', name: 'app_recipe_difficulty')]
+    public function difficulty(RecipeRepository $recipeRepository, string $difficulte): Response
+    {
+        $difficulty = Difficulty::tryFrom($difficulte);
+
+        $recipes = [];
+        if ($difficulty !== null) {
+            $listeRecipies = $recipeRepository->findAll();
+            $recipes = array_filter($listeRecipies, fn($recipe) => $recipe->getDifficulty() === $difficulty);
+        }
+
+        return $this->render('recipe/difficulty.html.twig', [
+            'controller_name' => 'RecipeController',
+            'recipes' => $recipes,
+            'difficulte' => $difficulte,
+            'difficulty' => $difficulty
+        ]);
+    }
 }
